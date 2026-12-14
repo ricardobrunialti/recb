@@ -1,0 +1,9 @@
+route_id,agency_id,route_short_name,route_long_name,route_type,route_color,route_text_color
+9001-10,1,9001-10,Terminal Exemplo - Jardim Exemplo,3,,
+9002-10,1,9002-10,Terminal Exemplo - Jardim Exemplo (via Av. dos Exemplos),3,,
+9003-10,1,9003-10,Terminal Exemplo - Jardim Exemplo (via Centro Fictício),3,,
+9010-10,1,9010-10,Estação Hub2 - Jardim Exemplo,3,,
+9020-10,1,9020-10,Escritório Fictício - Terminal Exemplo,3,,
+9030-10,1,9030-10,Bairro Distante - Outro Bairro,3,,
+L08-EX,1,8,Linha 8 - Exemplo,2,,
+L09-EX,1,9,Linha 9 - Exemplo,2,,

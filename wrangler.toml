@@ -1,0 +1,16 @@
+# Servidor intermediário + app (Cloudflare Workers, plano gratuito).
+# O token da SPTrans NÃO fica aqui: ele é cadastrado como segredo OLHOVIVO_TOKEN
+# no painel da Cloudflare (Workers > recb > Settings > Variables and Secrets).
+name = "recb"
+main = "worker/index.ts"
+compatibility_date = "2025-06-01"
+send_metrics = false
+
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]

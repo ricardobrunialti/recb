@@ -1,7 +1,7 @@
 # Requisitos — App pessoal de ônibus e trilhos (São Paulo)
 
 > **Nome provisório.** Documento vivo: registra o que foi combinado antes de começar o desenvolvimento.
-> Última atualização: 14/12/2026 (revisão 4).
+> Última atualização: 14/12/2026 (revisão 5: etapa 1 implementada).
 
 ---
 
@@ -287,8 +287,8 @@ Se algo da rotina real não aparecer, é sinal de que o raio, os dados ou o moto
 |---|---|---|
 | **API Olho Vivo (SPTrans)** | Posição GPS dos ônibus em tempo real, previsão de chegada nos pontos, busca de linhas e pontos | Gratuita. Exige cadastro no portal de desenvolvedores da SPTrans para gerar um token. |
 | **GTFS da SPTrans** (o "banco de dados" das linhas) | Dados fixos: todas as linhas, pontos e trajetos | Base da seleção pelo raio, das conexões, da viagem livre e dos avisos de mudança. |
-| **Páginas de status do Metrô e da ViaMobilidade** | Situação das linhas 1, 2, 3 (Metrô) e 8, 9 (ViaMobilidade) | **Não há API oficial.** O app lê as páginas de status; pode quebrar se os sites mudarem. |
-| Linha 6-Laranja | Situação da linha | Linha nova: confirmar em qual fonte de status ela aparece. |
+| **Serviço de situação das linhas do site da CPTM** | Situação de **todas** as linhas (Metrô, CPTM e concessionárias, incluindo 6, 8 e 9) num único arquivo JSON | **Não é API oficial** (é o que alimenta o quadro do site); pode mudar sem aviso. |
+| **Quadro "Direto do Metrô"** (site do Metrô) | Reserva: linhas 1 a 5, 15 e 17 | Usado só se a fonte da CPTM falhar. Não tem as linhas 6, 8 e 9. |
 | **Serviço de busca de endereços** (ex.: OpenStreetMap) | Transforma um endereço digitado em um ponto no mapa | Usado na configuração dos endereços e na viagem livre. Gratuito, com limite de uso suficiente para uma pessoa. |
 
 **Limitações importantes:**
@@ -338,10 +338,23 @@ Preparação do banco de linhas (fora do celular, periódica)
 
 | Etapa | Entregas |
 |---|---|
-| **1** | Endereços e **raios de ação**, **seleção de linhas pelo raio**, sugestão de pontos de decisão, plano principal, painel de decisão (também consultável a caminho), mapa em tempo real nos dois sentidos, busca rápida, **painel de situação do metrô/trem** |
+| **1** ✅ | Endereços e **raios de ação**, **seleção de linhas pelo raio**, sugestão de pontos de decisão, plano principal, painel de decisão (também consultável a caminho), mapa em tempo real nos dois sentidos, busca rápida, **painel de situação do metrô/trem** |
 | **2** | **Conexões Casa ↔ Trabalho** por ônibus e trilhos, planos alternativos e regra de sugestão, cruzamento manual de linhas, **avisos de mudança nas linhas**, viagem livre com linhas diretas, outros lugares salvos, comandos de voz, abertura automática do painel por localização |
 | **3** | Viagem livre com baldeação, sugestão de linhas a pé, detecção de buracos entre ônibus e GPS parado, avisos de chegada |
 | Futuro | Avisos com o app fechado, outras melhorias que surgirem com o uso |
+
+---
+
+### O que a etapa 1 entrega
+
+- Casa e Trabalho com endereço (busca, localização ou toque no mapa) e raio de 100 m a 1 km.
+- Lista de todas as linhas no raio (com tempo a pé e trajeto no mapa) e das estações de metrô/trem por perto.
+- Sugestão de pontos de decisão a partir das linhas escolhidas; o usuário marca, renomeia e escolhe as linhas de cada um.
+- Painel de decisão: linhas lado a lado, ordenadas pela **chegada estimada no destino**, com caminhada até cada parada, próximos ônibus, aviso de GPS parado e situação dos trilhos próximos. Funciona também a caminho (tempos a partir do ponto de decisão).
+- Mapa da linha com os ônibus dos dois sentidos, previsão ao tocar num ponto e **modo ponto final**.
+- Busca de linhas tolerante a erro de digitação e linhas favoritas.
+- Quadro de situação das linhas 1, 2, 3, 6, 8 e 9; "status indisponível" quando a fonte falha.
+- Atualização só com a tela ligada (20 s no painel e no mapa, 2 min nos trilhos); app e banco de linhas guardados no celular.
 
 ---
 
@@ -365,19 +378,28 @@ Preparação do banco de linhas (fora do celular, periódica)
 - [x] Formato: **app web instalável (PWA)**.
 - [x] Números das linhas (as 2 do trabalho até a Lapa, a de Vila Santa Maria e outras): **não precisam ser informados**. Aparecem na seleção pelo raio.
 - [x] Raio de ação: padrão de **500 m**, ajustável até **1 km**, separado por endereço.
+- [x] Fonte de status da **Linha 6-Laranja**: o serviço de situação das linhas do site da CPTM traz a Linha 6 (operadora Linha Uni), além da 8 e da 9.
+- [x] Download do GTFS: **exige login** na área de desenvolvedores da SPTrans; não dá para automatizar sem a conta do usuário.
+- [x] Liberação de acesso do ambiente de desenvolvimento: aprovada (ambiente `recb`).
 
 ### Definições do usuário
 
 - [ ] Confirmar a leitura da rotina na seção 3.5 (serve de referência para os testes).
-- [ ] Nome do app.
+- [ ] Nome do app (provisório: **Trajetos**).
 
-### Ações antes de começar
+### Para colocar a etapa 1 em uso (passo a passo no LEIAME.md)
 
 - [ ] Usuário cria conta no portal de desenvolvedores da SPTrans e gera o token (**não** colar o token no chat).
-- [ ] Usuário aprova a liberação do acesso do ambiente de desenvolvimento à API Olho Vivo, aos dados GTFS, aos sites de status e ao serviço de busca de endereços.
-- [ ] Verificar se o download do GTFS pode ser automático ou se exige login no portal da SPTrans.
-- [ ] Verificar se o GTFS da SPTrans traz as estações e as baldeações de metrô/trem. Se não trouxer, montar uma tabela própria (a rede de trilhos muda pouco).
-- [ ] Confirmar em qual fonte de status a **Linha 6-Laranja** aparece.
+- [ ] Usuário baixa o GTFS na mesma área e converte (ou envia o `.zip` numa sessão do Claude Code para a conversão).
+- [ ] Usuário cria conta gratuita na Cloudflare, liga o repositório e cadastra o token como segredo `OLHOVIVO_TOKEN`.
+- [ ] Instalar o app no Galaxy A50 pelo Chrome ("Instalar app").
+
+### A conferir com os dados reais
+
+- [ ] Se o sentido 1 do Olho Vivo corresponde à direção 0 do GTFS (premissa do código).
+- [ ] Se a fonte de status da CPTM aceita consultas vindas da Cloudflare (o site tem proteção anti-robô). Se não aceitar, o app usa o quadro do Metrô (sem 6, 8 e 9) e avisa.
+- [ ] Se o GTFS da SPTrans traz as estações e as baldeações de metrô/trem. Se não trouxer, montar uma tabela própria (a rede de trilhos muda pouco).
+- [ ] Rodar os critérios de validação da seção 5 com a rotina real.
 - [ ] Levantar os **tempos médios de viagem** dos trechos de trilho: Lapa ↔ Barra Funda e Lapa ↔ Presidente Altino (Linha 8), e o trecho da Linha 9 até o trabalho.
 
 ### Observação
@@ -403,3 +425,6 @@ Preparação do banco de linhas (fora do celular, periódica)
 | 14/12/2026 | Padrões de conexão: ônibus, ônibus + ônibus, ônibus + trilhos, trilhos + ônibus e ônibus + trilhos + ônibus. Trocas dentro da rede de trilhos não contam como baldeação extra. |
 | 14/12/2026 | A rotina atual (118Y, 211L, 148L, 978L, Linhas 8 e 9) passa a ser **referência de teste** da busca automática, não cadastro fixo. |
 | 14/12/2026 | Raio de ação: padrão de **500 m**, ajustável até **1 km**, separado para cada endereço. |
+| 14/12/2026 | **Etapa 1 implementada**: app instalável (Preact + Leaflet), servidor intermediário na Cloudflare (Workers, plano gratuito), conversor do GTFS e 46 testes automáticos. Nome provisório: **Trajetos**. |
+| 14/12/2026 | Fonte de status dos trilhos: serviço de situação das linhas do site da CPTM (todas as linhas), com o quadro do Metrô como reserva. Status com mais de 15 min é tratado como indisponível. |
+| 14/12/2026 | Pontos de decisão sugeridos ficam a pelo menos ~1,2 km do destino (para não sugerir um ponto onde ir a pé resolve) e pontos de corredor que repetem as mesmas linhas de um terminal maior não são sugeridos. |
