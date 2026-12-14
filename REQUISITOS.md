@@ -1,7 +1,7 @@
 # Requisitos — App pessoal de ônibus e trilhos (São Paulo)
 
 > **Nome provisório.** Documento vivo: registra o que foi combinado antes de começar o desenvolvimento.
-> Última atualização: 14/12/2026 (revisão 3).
+> Última atualização: 14/12/2026 (revisão 4).
 
 ---
 
@@ -51,7 +51,7 @@ Ele parte do que os apps do tipo Bus Finder já fazem bem (ver os ônibus de uma
 
 ### 3.1 Montagem dos favoritos a partir dos dados (primeira configuração)
 
-1. **Endereços e raios.** O usuário informa Casa e Trabalho e define um **raio de ação** em volta de cada um (ex.: 500 m, ajustável).
+1. **Endereços e raios.** O usuário informa Casa e Trabalho e define um **raio de ação** em volta de cada um (padrão de 500 m, ajustável até 1 km).
 2. **Linhas disponíveis.** O app puxa do banco de dados da SPTrans **todas as linhas** com ponto dentro de cada raio, e as estações de metrô/trem próximas.
 3. **Seleção manual.** O usuário marca as linhas que interessam (ele já conhece as dele) e pode ver o trajeto de cada uma no mapa antes de escolher.
 4. **Conexões.** O app calcula como as linhas escolhidas de Casa e de Trabalho se conectam, por ônibus e por trilhos, e **sugere os pontos de decisão** (lugares onde as opções se encontram, como a Lapa).
@@ -129,7 +129,7 @@ Cada requisito indica a **etapa** em que entra (ver seção 10).
 |---|---|---|
 | RF-01 | Ter **Casa** e **Trabalho** fixos no topo do app. | 1 |
 | RF-02 | Permitir **editar** esses endereços a qualquer momento. | 1 |
-| RF-03 | Definir um **raio de ação** para cada endereço (padrão sugerido: 500 m; ajustável). | 1 |
+| RF-03 | Definir um **raio de ação** para cada endereço: padrão de **500 m**, ajustável até **1 km**, separadamente para cada endereço. | 1 |
 | RF-04 | Permitir salvar **outros lugares** (ex.: casa de amigos), com raio próprio, inclusive a partir de uma viagem livre. | 2 |
 
 ### 4.2 Seleção de linhas pelo raio
@@ -364,10 +364,10 @@ Preparação do banco de linhas (fora do celular, periódica)
 - [x] Quando sugerir o plano alternativo: ganho de **pelo menos 20 min**; alerta com espera de **mais de 25 min** no ponto final.
 - [x] Formato: **app web instalável (PWA)**.
 - [x] Números das linhas (as 2 do trabalho até a Lapa, a de Vila Santa Maria e outras): **não precisam ser informados**. Aparecem na seleção pelo raio.
+- [x] Raio de ação: padrão de **500 m**, ajustável até **1 km**, separado por endereço.
 
 ### Definições do usuário
 
-- [ ] Tamanho do raio padrão (sugestão: **500 m**, ajustável por endereço).
 - [ ] Confirmar a leitura da rotina na seção 3.5 (serve de referência para os testes).
 - [ ] Nome do app.
 
@@ -402,3 +402,4 @@ Preparação do banco de linhas (fora do celular, periódica)
 | 14/12/2026 | O app **avisa quando as linhas escolhidas mudam** (extintas, novo trajeto, fora do raio) ou quando surge linha nova no raio. Nada é trocado sozinho. |
 | 14/12/2026 | Padrões de conexão: ônibus, ônibus + ônibus, ônibus + trilhos, trilhos + ônibus e ônibus + trilhos + ônibus. Trocas dentro da rede de trilhos não contam como baldeação extra. |
 | 14/12/2026 | A rotina atual (118Y, 211L, 148L, 978L, Linhas 8 e 9) passa a ser **referência de teste** da busca automática, não cadastro fixo. |
+| 14/12/2026 | Raio de ação: padrão de **500 m**, ajustável até **1 km**, separado para cada endereço. |
